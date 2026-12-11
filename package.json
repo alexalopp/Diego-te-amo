@@ -1,5 +1,5 @@
 {
-  "name": "Ariadna-backend",
+  "name": "backend-gemini",
   "version": "1.0.0",
   "type": "module",
   "main": "server.js",
