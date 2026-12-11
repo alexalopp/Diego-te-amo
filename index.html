@@ -81,15 +81,15 @@
             margin-top: 0.5rem;
         }
 
-        /* Contenedor de la Foto de Perfil (Circular perfecto y centrada) */
+        /* Contenedor de la Foto de Perfil */
         .foto-perfil {
             width: 200px;
             height: 200px;
-            border-radius: 50%;          /* Transforma la foto rectangular en círculo */
-            object-fit: cover;           /* Mantiene las proporciones de la imagen sin deformarla */
-            border: 4px solid #f48fb1;   /* Borde estético rosado */
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #f48fb1;
             box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-            margin: 0 auto 1.5rem auto;  /* Centra horizontalmente la foto y la separa del texto abajo */
+            margin: 0 auto 1.5rem auto;
             display: block;
         }
 
@@ -137,6 +137,125 @@
             color: #2c2c2c;
             margin-top: 3rem;
         }
+
+        /* --- ESTILOS DEL CHATBOT --- */
+        .chat-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #e91e63;
+            color: #ffffff;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(233, 30, 99, 0.35);
+            z-index: 1001;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .chat-toggle:hover {
+            background-color: #c2185b;
+            transform: scale(1.04);
+        }
+
+        .chat-box {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 320px;
+            max-width: calc(100vw - 40px);
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border: 2px solid #f48fb1;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1001;
+        }
+
+        .chat-box.abierto {
+            display: flex;
+        }
+
+        .chat-header {
+            background-color: #e91e63;
+            color: #ffffff;
+            padding: 12px 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .chat-messages {
+            padding: 12px;
+            height: 260px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: #fff9fb;
+            font-size: 0.9rem;
+        }
+
+        .msg {
+            padding: 8px 12px;
+            border-radius: 10px;
+            max-width: 82%;
+            word-wrap: break-word;
+        }
+
+        .msg.bot {
+            background-color: #facad5;
+            color: #2c2c2c;
+            align-self: flex-start;
+        }
+
+        .msg.user {
+            background-color: #e91e63;
+            color: #ffffff;
+            align-self: flex-end;
+        }
+
+        .chat-form {
+            display: flex;
+            border-top: 1px solid #f48fb1;
+            background-color: #ffffff;
+        }
+
+        .chat-form input {
+            flex: 1;
+            border: none;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .chat-form button {
+            background-color: #e91e63;
+            color: #ffffff;
+            border: none;
+            padding: 0 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .chat-form button:disabled {
+            background-color: #f48fb1;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
@@ -154,9 +273,7 @@
     </header>
 
     <section id="inicio" class="hero">
-        <!-- Foto de perfil circular con la imagen insertada -->
         <img src="image_1.png" alt="Foto de perfil de Ariadna Lopez" class="foto-perfil">
-
         <h1>¡Hola! Soy Ariadna Lopez</h1>
         <p>T.S.U. en Análisis y Diseño de Sistemas</p>
     </section>
@@ -185,6 +302,84 @@
         <p>¿Interesado en colaborar o revisar mis proyectos?</p>
         <p><strong>Email:</strong> alexalopp19@gmail.com</p>
     </footer>
+
+    <!-- BOTÓN Y VENTANA DEL CHATBOT -->
+    <button class="chat-toggle" id="chatToggle">💬 Asistente IA</button>
+
+    <div class="chat-box" id="chatBox">
+        <div class="chat-header">
+            <span>Asistente de Ariadna</span>
+            <button class="chat-close" id="chatClose">&times;</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="msg bot">¡Hola! Soy el asistente virtual de Ariadna López. ¿En qué puedo ayudarte?</div>
+        </div>
+        <form class="chat-form" id="chatForm">
+            <input type="text" id="chatInput" placeholder="Escribe tu pregunta..." required autocomplete="off">
+            <button type="submit" id="chatSend">Enviar</button>
+        </form>
+    </div>
+
+    <script>
+        // REEMPLAZA ESTA URL POR LA DE TU SERVICIO EN RENDER (manteniendo /api/chat al final)
+        const API_URL = "https://TU-SERVICIO-EN-RENDER.onrender.com/api/chat";
+
+        const chatToggle = document.getElementById("chatToggle");
+        const chatBox = document.getElementById("chatBox");
+        const chatClose = document.getElementById("chatClose");
+        const chatForm = document.getElementById("chatForm");
+        const chatInput = document.getElementById("chatInput");
+        const chatSend = document.getElementById("chatSend");
+        const chatMessages = document.getElementById("chatMessages");
+
+        chatToggle.addEventListener("click", () => {
+            chatBox.classList.toggle("abierto");
+            if (chatBox.classList.contains("abierto")) chatInput.focus();
+        });
+
+        chatClose.addEventListener("click", () => {
+            chatBox.classList.remove("abierto");
+        });
+
+        function agregarMensaje(texto, tipo) {
+            const div = document.createElement("div");
+            div.className = `msg ${tipo}`;
+            div.textContent = texto;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return div;
+        }
+
+        chatForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const texto = chatInput.value.trim();
+            if (!texto) return;
+
+            agregarMensaje(texto, "user");
+            chatInput.value = "";
+            chatInput.disabled = true;
+            chatSend.disabled = true;
+
+            const pensando = agregarMensaje("Escribiendo...", "bot");
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: texto })
+                });
+
+                const data = await res.json();
+                pensando.textContent = data.reply || "No pude obtener respuesta.";
+            } catch (error) {
+                pensando.textContent = "Error al conectar con el servidor. Intenta de nuevo en unos segundos.";
+            } finally {
+                chatInput.disabled = false;
+                chatSend.disabled = false;
+                chatInput.focus();
+            }
+        });
+    </script>
 
 </body>
 </html>
